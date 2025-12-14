@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Factura EVANS</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 1.5cm;
+      @frame footer_frame {
+        -pdf-frame-content: footerContent;
+        bottom: 1cm;
+        margin-left: 1cm;
+        margin-right: 1cm;
+        height: 1cm;
+      }
+    }
+    body {
+      font-family: Helvetica, Arial, sans-serif;
+      font-size: 10pt;
+      color: #333333;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    td, th {
+      vertical-align: top;
+      padding: 5px;
+    }
+    .logo {
+      font-size: 20pt;
+      font-weight: bold;
+      color: #E91E63;
+      margin-bottom: 20px;
+    }
+    .info-boxes-table {
+      margin-bottom: 20px;
+    }
+    .company-box, .client-box {
+      border: 2px solid #333;
+      padding: 10px;
+      min-height: 100px;
+    }
+    .client-label {
+      text-align: center;
+      font-size: 14pt;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    .info-line {
+      font-size: 10pt;
+      margin: 3px 0;
+    }
+    .invoice-header-table {
+      width: 50%;
+      margin-bottom: 20px;
+      border: 1px solid #333;
+    }
+    .invoice-header-table th {
+      border: 1px solid #333;
+      padding: 8px;
+      text-align: center;
+      font-weight: bold;
+      background-color: #f0f0f0;
+    }
+    .invoice-header-table td {
+      border: 1px solid #333;
+      padding: 8px;
+      text-align: center;
+      font-weight: bold;
+    }
+    .concept-table {
+      margin-bottom: 20px;
+      border: 1px solid #333;
+    }
+    .concept-table th {
+      border: 1px solid #333;
+      padding: 8px;
+      background-color: #f0f0f0;
+      font-weight: bold;
+      text-align: center;
+    }
+    .concept-table td {
+      border: 1px solid #333;
+      padding: 8px;
+      min-height: 100px;
+    }
+    .concept-desc {
+      text-align: left;
+    }
+    .concept-total {
+      text-align: right;
+      font-weight: bold;
+    }
+    .payment-totals-table {
+      margin-top: 20px;
+    }
+    .payment-info {
+      vertical-align: top;
+      padding-right: 20px;
+    }
+    .payment-label {
+      font-size: 9pt;
+      margin-bottom: 5px;
+    }
+    .bank-account {
+      font-weight: bold;
+      font-size: 11pt;
+      margin-top: 5px;
+    }
+    .totals-table {
+      width: 100%;
+      border: 1px solid #333;
+    }
+    .totals-table td {
+      border: 1px solid #333;
+      padding: 8px;
+    }
+    .total-label {
+      text-align: left;
+      font-weight: bold;
+    }
+    .total-value {
+      text-align: right;
+      font-weight: bold;
+    }
+    #footerContent {
+      text-align: right;
+      font-size: 8pt;
+      color: #999;
+    }
+  </style>
+</head>
+<body>
+  <div class="logo">
+    {% if logo_src %}
+      <img src="{{ logo_src }}" alt="e-vans" style="height: 50px; object-fit: contain;" />
+    {% else %}
+      e-vans.es
+    {% endif %}
+  </div>
+  <table class="info-boxes-table">
+    <tr>
+      <td style="width: 48%;">
+        <div class="company-box">
+          <div class="info-line"><strong>{{ company.company_name|default:"" }}</strong></div>
+          <div class="info-line">CIF: {{ company.cif|default:"" }}</div>
+          <div class="info-line">{{ company.address|default:"" }}</div>
+          <div class="info-line">{{ company.city|default:"" }}, {{ company.postal_code|default:"" }}</div>
+        </div>
+      </td>
+      <td style="width: 4%;"></td>
+      <td style="width: 48%;">
+        <div class="client-label">CLIENTE</div>
+        <div class="client-box">
+          <div class="info-line"><strong>{{ invoice.delegation.name|default:"" }}</strong></div>
+          <div class="info-line">DNI: {{ invoice.delegation.cif|default:"" }}</div>
+          <div class="info-line">{{ invoice.delegation.direccion|default:"" }}</div>
+          <div class="info-line">{{ invoice.delegation.localidad|default:"" }}, {{ invoice.delegation.provincia|default:"" }}</div>
+        </div>
+      </td>
+    </tr>
+  </table>
+  <table class="invoice-header-table">
+    <tr>
+      <th style="width: 50%;">Factura</th>
+      <th style="width: 50%;">Fecha</th>
+    </tr>
+    <tr>
+      <td>{{ invoice.invoice_number|default:"" }}</td>
+      <td>{{ invoice.issue_date|date:"d/m/Y"|default:"" }}</td>
+    </tr>
+  </table>
+  <table class="concept-table">
+    <tr>
+      <th style="width: 70%;">Concepto</th>
+      <th style="width: 30%;">Total</th>
+    </tr>
+    <tr>
+      <td class="concept-desc" style="vertical-align: top;">{% for item in invoice.items.all %}{{ item.description|default:"" }}<br>{% empty %}Comisión alquileres finalizados{% endfor %}</td>
+      <td class="concept-total" style="vertical-align: top;">{{ invoice.commission_amount|floatformat:2 }} €</td>
+    </tr>
+  </table>
+  <table class="payment-totals-table">
+    <tr>
+      <td class="payment-info" style="width: 50%;">
+        <div class="payment-label">Forma de pago: Transferencia</div>
+        <div class="bank-account">{{ company.bank_account|default:"" }}</div>
+        <div class="payment-label">(CAIXABANK)</div>
+      </td>
+      <td style="width: 50%;">
+        <table class="totals-table">
+          <tr>
+            <td class="total-label">Subtotal</td>
+            <td class="total-value">{{ invoice.commission_amount|floatformat:2 }} €</td>
+          </tr>
+          <tr>
+            <td class="total-label">IVA {{ invoice.vat_rate|floatformat:0 }}%</td>
+            <td class="total-value">{{ invoice.vat_amount|floatformat:2 }} €</td>
+          </tr>
+          <tr>
+            <td class="total-label">Total factura</td>
+            <td class="total-value">{{ invoice.final_price|floatformat:2 }} €</td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+  <div id="footerContent">e-vans.es</div>
+</body>
+</html>

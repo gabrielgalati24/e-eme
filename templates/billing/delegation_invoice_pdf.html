@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <title>Factura Cliente</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 1.5cm;
+            margin-top: 1cm;
+
+            @frame footer_frame {
+                /* Static Frame */
+                -pdf-frame-content: footerContent;
+                bottom: 0cm;
+                margin-left: 1.5cm;
+                margin-right: 1.5cm;
+                height: 1cm;
+            }
+        }
+
+        body {
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 10pt;
+            color: #000;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        td {
+            vertical-align: top;
+            padding: 5px;
+        }
+
+        /* Header */
+        .header-table {
+            margin-bottom: 20px;
+        }
+
+        .logo-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .logo-text {
+            font-size: 24pt;
+            font-weight: bold;
+            color: #e91e63;
+        }
+        
+        .logo-subtitle {
+             font-size: 8pt;
+             color: #666;
+        }
+
+        .logo-img {
+            height: 60px;
+            object-fit: contain;
+        }
+
+        /* Client Section */
+        .client-header {
+            text-align: center;
+            font-size: 12pt;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .separator-line {
+            border-bottom: 1px solid #000;
+            margin-bottom: 10px;
+        }
+
+        .address-col {
+            width: 50%;
+            font-size: 10pt;
+        }
+
+        .address-name {
+            font-weight: bold;
+        }
+
+        /* Invoice Info Bar */
+        .invoice-bar-header {
+            background-color: #d3d3d3;
+            font-weight: bold;
+            padding: 5px;
+            margin-top: 20px;
+        }
+        
+        .invoice-bar-values {
+            background-color: #e0e0e0;
+            padding: 5px;
+            margin-bottom: 20px;
+        }
+
+        .invoice-info-table th {
+            text-align: center;
+            font-weight: bold;
+            padding: 5px;
+        }
+        
+        .invoice-info-table td {
+            text-align: center;
+            padding: 5px;
+            background-color: #e0e0e0;
+        }
+
+        /* Items Table */
+        .items-header {
+            background-color: #d3d3d3;
+            font-weight: bold;
+            padding: 5px;
+        }
+
+        .items-table th {
+            background-color: #d3d3d3;
+            padding: 5px;
+            text-align: left;
+            font-weight: normal;
+        }
+        
+        .items-table td {
+            padding: 10px 5px;
+            border-bottom: none;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        /* Footer / Totals */
+        .footer-section {
+            margin-top: 30px;
+            border-top: 1px solid #000;
+            padding-top: 10px;
+        }
+        
+        .payment-info {
+            background-color: #d3d3d3;
+            padding: 5px;
+            margin-bottom: 5px;
+        }
+
+        .totals-table {
+            width: 100%;
+        }
+        
+        .totals-table td {
+            padding: 5px;
+        }
+        
+        .total-row {
+            background-color: #d3d3d3;
+            font-weight: bold;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- Logo -->
+    <div class="logo-container">
+        {% if logo_src %}
+        <img src="{{ logo_src }}" alt="e-vans" class="logo-img" />
+        {% else %}
+        <div style="background-color: #e91e63; color: white; display: inline-block; padding: 10px 20px; border-radius: 10px 0 10px 0; font-weight: bold; font-size: 20pt;">
+            e-vans.es
+        </div>
+        <div class="logo-subtitle">autocaravanas<br>alquiler<br>venta</div>
+        {% endif %}
+    </div>
+
+    <!-- Client Header -->
+    <div class="client-header">CLIENTE</div>
+    <div class="separator-line"></div>
+
+    <!-- Addresses -->
+    <table width="100%">
+        <tr>
+            <!-- Delegation (Issuer) -->
+            <td class="address-col">
+                <div class="address-name">{{ invoice.delegation.name|default:"" }}</div>
+                <div>{{ invoice.delegation.cif|default:"" }}</div>
+                <div>{{ invoice.delegation.direccion|default:"" }}</div>
+                <div>{{ invoice.delegation.cp|default:"" }} {{ invoice.delegation.localidad|default:"" }}, {{ invoice.delegation.provincia|default:"" }}</div>
+            </td>
+            <!-- Customer (Receiver) -->
+            <td class="address-col">
+                <div class="address-name">{{ invoice.customer_name|default:"" }}</div>
+                <div>{{ invoice.customer_dni|default:"" }}</div>
+                <div>{{ invoice.customer_address|default:"" }}</div>
+            </td>
+        </tr>
+    </table>
+
+    <!-- Invoice Info -->
+    <div style="margin-top: 20px;">
+        <table width="100%" cellpadding="0" cellspacing="0">
+            <tr>
+                <td width="50%" style="padding: 0;">
+                    <div style="background-color: #f0f0f0; padding: 5px; text-align: center; font-weight: bold;">Factura</div>
+                    <div style="background-color: #d3d3d3; padding: 5px; text-align: center;">{{ invoice.invoice_number }}</div>
+                </td>
+                <td width="50%" style="padding: 0;">
+                    <div style="background-color: #f0f0f0; padding: 5px; text-align: center; font-weight: bold;">Fecha</div>
+                    <div style="background-color: #d3d3d3; padding: 5px; text-align: center;">{{ invoice.issue_date|date:"d/m/Y" }}</div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Items Header -->
+    <div style="margin-top: 20px; background-color: #d3d3d3; padding: 5px;">
+        <table width="100%">
+            <tr>
+                <td width="80%">Concepto</td>
+                <td width="20%" class="text-right">Total</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Items List -->
+    <table width="100%" class="items-table">
+        {% for item in invoice.items.all %}
+        <tr>
+            <td width="80%">
+                {{ item.description }}
+                {% if item.extra %}
+                <br><span style="font-size: 8pt; color: #666;">{{ item.extra }}</span>
+                {% endif %}
+                {% if invoice.reservation %}
+                <div style="margin-top: 5px;">Reserva {{ invoice.reservation.code|default:invoice.reservation.id }}</div>
+                {% endif %}
+            </td>
+            <td width="20%" class="text-right">{{ item.total|floatformat:2 }} €</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <!-- Footer / Totals -->
+    <div style="position: absolute; bottom: 3cm; width: 100%;">
+        <table width="100%" cellspacing="0" cellpadding="0">
+            <tr>
+                <!-- Payment Method -->
+                <td width="40%" style="vertical-align: bottom;">
+                    <div style="background-color: #d3d3d3; padding: 5px;">
+                        Forma de pago: &nbsp;&nbsp;&nbsp; {{ invoice.get_payment_method_display|default:"Transferencia" }}
+                    </div>
+                </td>
+                
+                <!-- Totals -->
+                <td width="60%">
+                    <table width="100%" cellspacing="0" cellpadding="0">
+                        <tr>
+                            <td class="text-right" style="background-color: #d3d3d3; padding: 5px; border-bottom: 1px solid white;">Subtotal</td>
+                            <td class="text-right" style="background-color: #d3d3d3; padding: 5px; border-bottom: 1px solid white;">{{ invoice.subtotal|floatformat:2 }} €</td>
+                        </tr>
+                        <tr>
+                            <td class="text-right" style="background-color: #f0f0f0; padding: 5px; border-bottom: 1px solid white;">IVA {{ invoice.vat_percentage|floatformat:0 }}%</td>
+                            <td class="text-right" style="background-color: #f0f0f0; padding: 5px; border-bottom: 1px solid white;">{{ invoice.vat_amount|floatformat:2 }} €</td>
+                        </tr>
+                        <tr>
+                            <td class="text-right" style="background-color: #d3d3d3; padding: 5px; font-weight: bold;">Total factura</td>
+                            <td class="text-right" style="background-color: #d3d3d3; padding: 5px; font-weight: bold;">{{ invoice.total|floatformat:2 }} €</td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div id="footerContent" align="center" style="font-size: 8pt; color: #999;">
+        Pagina <pdf:pagenumber> / <pdf:pagecount>
+    </div>
+
+</body>
+
+</html>

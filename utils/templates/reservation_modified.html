@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Confirmación de Reserva</title>
+  <style>
+    /* RESET BÁSICO */
+    body, table, td, p { margin: 0; padding: 0; }
+    img { border: 0; display: block; }
+    a { color: inherit; text-decoration: none; }
+
+    /* CONTENEDOR */
+    .email-wrapper {
+      width: 100%;
+      background: #f1f1f1;
+      padding: 20px 0;
+      font-family: Arial, sans-serif;
+      color: #333;
+    }
+    .email-content {
+      max-width: 600px;
+      margin: 0 auto;
+      background: #fff;
+      overflow: hidden;
+      border-radius: 4px;
+    }
+
+    /* HEADER */
+    .header {
+      background: #e6e6e6;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header .logo img {
+      max-height: 40px;
+    }
+    .header .contact {
+      text-align: right;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .header .contact a {
+      color: #C72C55;
+    }
+
+    /* CUERPO */
+    .body {
+      padding: 20px;
+      line-height: 1.6;
+    }
+    .body h1 {
+      font-size: 18px;
+      color: #C72C55;
+      margin-bottom: 16px;
+    }
+    .body p {
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+    .highlight { color: #C72C55; font-weight: bold; }
+    .details {
+      margin: 16px 0;
+      font-size: 14px;
+    }
+    .details strong { display: inline-block; width: 120px; }
+
+    /* TABLA DE RESERVA */
+    .reserve-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    .reserve-table th,
+    .reserve-table td {
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+    .reserve-table th {
+      background: #f9f9f9;
+      text-align: left;
+      color: #C72C55;
+      font-size: 16px;
+    }
+    .reserve-table .label {
+      width: 70%;
+    }
+    .reserve-table .value {
+      text-align: right;
+      width: 30%;
+    }
+    .total-row .label {
+      font-weight: bold;
+    }
+    .total-row .value {
+      font-weight: bold;
+    }
+
+    /* LLAMADA A LA ACCIÓN */
+    .cta {
+      margin: 20px 0;
+      font-size: 14px;
+    }
+    .cta a {
+      color: #C72C55;
+      text-decoration: underline;
+    }
+
+    /* FOOTER */
+    .footer {
+      background: #C72C55;
+      color: #fff;
+      text-align: center;
+      font-size: 14px;
+      padding: 16px;
+    }
+    .footer a {
+      color: #fff;
+      text-decoration: none;
+    }
+
+    /* DISCLAIMER */
+    .disclaimer {
+      padding: 15px 20px;
+      font-size: 10px;
+      color: #666;
+      line-height: 1.4;
+    }
+    .disclaimer strong { color: #333; }
+  </style>
+</head>
+<body>
+  <div class="email-wrapper">
+    <div class="email-content">
+
+      <!-- HEADER -->
+      <div class="header">
+        <div class="logo">
+          <!-- Sustituye por la URL real de tu logo -->
+          <img src="https://www.e-vans.es/assets/logo.png" alt="e-Vans">
+        </div>
+        <div class="contact">
+          <strong>autocaravanas</strong>, alquiler y venta<br>
+          (t) 622 849 302 · <a href="https://www.e-vans.es">www.e-vans.es</a>
+        </div>
+      </div>
+
+      <!-- CUERPO DEL MENSAJE -->
+      <div class="body">
+        <p>Estimado cliente,</p>
+        <h1>Su <span class="highlight">RESERVA HA SIDO MODIFICADA</span></h1>
+        <p>Hemos hecho modificaciones en su reserva tal y como hemos hablado.
+        Comprueba por favor que la modificación sea correcta.</p>
+
+        <div class="details">
+          <p><strong>Nº Reserva:</strong> {{ reservation_code }}</p>
+          <p><strong>Fecha Reserva:</strong> {{ reservation_date }}</p>
+          <p><strong>Tipo de pago:</strong> {{ deposit_payment_method }}</p>
+        </div>
+
+        <p>Le recordamos subir a la web en el apartado
+          <strong>"Añadir datos del conductor"</strong> la copia del DNI y
+          permiso de conducir o enviarlo a: <a href="mailto:reservas@evans.es">reservas@evans.es</a>
+        </p>
+
+        <!-- TABLA DE AUTOCARAVANA -->
+        <table class="reserve-table">
+          <tr>
+            <th colspan="2">AUTOCARAVANA</th>
+          </tr>
+          <tr>
+            <td colspan="2">
+              <strong>Modelo:</strong> {{ vehicle_model }} / <strong>Matrícula:</strong> {{ vehicle_license_plate }} / <strong>Delegación:</strong> {{ delegation_name }}<br>
+              <strong>Fechas:</strong> del {{ start_date }} al {{ end_date }}
+            </td>
+          </tr>
+          <tr>
+            <th colspan="2">CONCEPTOS</th>
+          </tr>
+          {% if original_total_price and original_total_price != "0.00" %}
+          <tr>
+            <td class="label">Precio base (sin descuentos):</td>
+            <td class="value">{{ original_total_price }} €</td>
+          </tr>
+          {% endif %}
+          {% if manual_discount and manual_discount != "0.00" %}
+          <tr>
+            <td class="label" style="color: #c95678;">Descuento especial:</td>
+            <td class="value" style="color: #c95678;">-{{ manual_discount }} €</td>
+          </tr>
+          {% endif %}
+          {% if coupon_discount and coupon_discount != "0.00" %}
+          <tr>
+            <td class="label" style="color: #c95678;">Descuento cupón ({{ coupon_code }}):</td>
+            <td class="value" style="color: #c95678;">-{{ coupon_discount }} €</td>
+          </tr>
+          {% endif %}
+          <tr>
+            <td class="label">IMPORTE ALQUILER (Base):</td>
+            <td class="value">{{ subtotal }} €</td>
+          </tr>
+          <tr>
+            <td class="label">EXTRAS:</td>
+            <td class="value">{{ extras_amount }} €</td>
+          </tr>
+          <tr>
+            <td class="label">TOTAL ALQUILER (Base + Extras):</td>
+            <td class="value">{{ total_price_with_vat }} €</td>
+          </tr>
+          <tr>
+            <td class="label">FIANZA:</td>
+            <td class="value">{{ deposit_amount }} €</td>
+          </tr>
+          <tr class="total-row">
+            <td class="label">Total ALQUILER (Base + Extras):</td>
+            <td class="value">{{ total_price_with_vat }} €</td>
+          </tr>
+        </table>
+
+        <!-- CALL TO ACTION -->
+        <p class="cta">
+          Te recomiendo leer también las condiciones del alquiler si no lo has hecho:
+          <a href="http://www.e-vans.es/condiciones-alquiler/">Condiciones de alquiler</a>
+        </p>
+      </div>
+
+      <!-- FOOTER -->
+      <div class="footer">
+        <p>
+          <a href="mailto:info@e-vans.es">info@e-vans.es</a> · (t) 622 849 302 · 
+          <a href="https://www.e-vans.es">www.e-vans.es</a><br>
+          Todos los derechos reservados · © 2024
+        </p>
+      </div>
+
+      <!-- DISCLAIMER -->
+      <div class="disclaimer">
+        <p><strong>Responsable:</strong> Villas de Ribes S.L.</p>
+        <p><strong>Finalidades:</strong> Gestionar la relación precontractual/contractual…</p>
+        <p><strong>Destinatarios:</strong> Las distintas áreas de nuestra entidad…</p>
+        <p><strong>Transferencia internacional:</strong> No están previstas.</p>
+        <p><strong>Tiempo de conservación:</strong> Se conservarán durante el tiempo necesario…</p>
+        <p><strong>Derechos:</strong> Tiene derecho a acceder, rectificar y suprimir sus datos…</p>
+        <p>Si recibe este mensaje por error, le rogamos nos lo notifique y proceda a su eliminación.</p>
+      </div>
+
+    </div>
+  </div>
+</body>
+</html> 

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recibo de Fianza - {{ invoice.invoice_number }}</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 2cm;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            font-size: 11pt;
+            line-height: 1.4;
+            color: #333;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #2c3e50;
+            padding-bottom: 20px;
+        }
+        
+        .header h1 {
+            color: #2c3e50;
+            font-size: 24pt;
+            margin: 0 0 10px 0;
+        }
+        
+        .header .invoice-number {
+            font-size: 14pt;
+            color: #7f8c8d;
+            font-weight: bold;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            background-color: #ecf0f1;
+            padding: 8px 12px;
+            font-weight: bold;
+            font-size: 12pt;
+            color: #2c3e50;
+            border-left: 4px solid #3498db;
+            margin-bottom: 10px;
+        }
+        
+        .info-grid {
+            display: table;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        
+        .info-row {
+            display: table-row;
+        }
+        
+        .info-label {
+            display: table-cell;
+            font-weight: bold;
+            padding: 5px 10px 5px 0;
+            width: 40%;
+            color: #555;
+        }
+        
+        .info-value {
+            display: table-cell;
+            padding: 5px 0;
+            color: #333;
+        }
+        
+        .amounts-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        .amounts-table th {
+            background-color: #34495e;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+        }
+        
+        .amounts-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        .amounts-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .amount-highlight {
+            font-size: 14pt;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+        
+        .amount-success {
+            font-size: 14pt;
+            font-weight: bold;
+            color: #27ae60;
+        }
+        
+        .retention-box {
+            background-color: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        
+        .retention-box h3 {
+            margin: 0 0 10px 0;
+            color: #856404;
+            font-size: 12pt;
+        }
+        
+        .retention-box p {
+            margin: 5px 0;
+            color: #856404;
+        }
+        
+        .footer {
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 2px solid #ecf0f1;
+            text-align: center;
+            font-size: 9pt;
+            color: #7f8c8d;
+        }
+        
+        .signature-box {
+            margin-top: 60px;
+            text-align: center;
+        }
+        
+        .signature-line {
+            border-top: 2px solid #333;
+            width: 300px;
+            margin: 0 auto;
+            padding-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>RECIBO DE FIANZA</h1>
+        <div class="invoice-number">{{ invoice.invoice_number }}</div>
+    </div>
+
+    <!-- Datos de la Delegación -->
+    <div class="section">
+        <div class="section-title">DATOS DE LA DELEGACIÓN</div>
+        <div class="info-grid">
+            <div class="info-row">
+                <div class="info-label">Delegación:</div>
+                <div class="info-value">{{ invoice.delegation.name }}</div>
+            </div>
+            {% if invoice.delegation.cif %}
+            <div class="info-row">
+                <div class="info-label">CIF:</div>
+                <div class="info-value">{{ invoice.delegation.cif }}</div>
+            </div>
+            {% endif %}
+            {% if invoice.delegation.address %}
+            <div class="info-row">
+                <div class="info-label">Dirección:</div>
+                <div class="info-value">{{ invoice.delegation.address }}</div>
+            </div>
+            {% endif %}
+            {% if invoice.delegation.phone %}
+            <div class="info-row">
+                <div class="info-label">Teléfono:</div>
+                <div class="info-value">{{ invoice.delegation.phone }}</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Datos del Cliente -->
+    <div class="section">
+        <div class="section-title">DATOS DEL CLIENTE</div>
+        <div class="info-grid">
+            <div class="info-row">
+                <div class="info-label">Nombre:</div>
+                <div class="info-value">{{ invoice.customer_name }}</div>
+            </div>
+            {% if invoice.customer_dni %}
+            <div class="info-row">
+                <div class="info-label">DNI/CIF:</div>
+                <div class="info-value">{{ invoice.customer_dni }}</div>
+            </div>
+            {% endif %}
+            <div class="info-row">
+                <div class="info-label">Email:</div>
+                <div class="info-value">{{ invoice.customer_email }}</div>
+            </div>
+            {% if invoice.customer_address %}
+            <div class="info-row">
+                <div class="info-label">Dirección:</div>
+                <div class="info-value">{{ invoice.customer_address }}</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Datos de la Reserva -->
+    <div class="section">
+        <div class="section-title">DATOS DE LA RESERVA</div>
+        <div class="info-grid">
+            <div class="info-row">
+                <div class="info-label">Código de Reserva:</div>
+                <div class="info-value">{{ invoice.reservation.code }}</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Vehículo:</div>
+                <div class="info-value">{{ invoice.reservation.vehicle.vehicle_model }}</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Período:</div>
+                <div class="info-value">{{ invoice.reservation.start_date|date:"d/m/Y" }} - {{ invoice.reservation.end_date|date:"d/m/Y" }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detalle de Fianza -->
+    <div class="section">
+        <div class="section-title">DETALLE DE FIANZA</div>
+        <table class="amounts-table">
+            <thead>
+                <tr>
+                    <th>Concepto</th>
+                    <th style="text-align: right;">Importe</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Fianza Preautorizada</td>
+                    <td style="text-align: right;">{{ invoice.deposit_amount|floatformat:2 }} €</td>
+                </tr>
+                <tr>
+                    <td><strong>Importe Retenido</strong></td>
+                    <td style="text-align: right;" class="amount-highlight">{{ invoice.retained_amount|floatformat:2 }} €</td>
+                </tr>
+                <tr>
+                    <td><strong>Importe Devuelto al Cliente</strong></td>
+                    <td style="text-align: right;" class="amount-success">{{ invoice.returned_amount|floatformat:2 }} €</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Motivo de Retención -->
+        <div class="retention-box">
+            <h3>📋 MOTIVO DE RETENCIÓN</h3>
+            <p>{{ invoice.retention_reason }}</p>
+        </div>
+    </div>
+
+    <!-- Fechas -->
+    <div class="section">
+        <div class="section-title">INFORMACIÓN ADICIONAL</div>
+        <div class="info-grid">
+            <div class="info-row">
+                <div class="info-label">Fecha de Emisión:</div>
+                <div class="info-value">{{ invoice.issue_date|date:"d/m/Y" }}</div>
+            </div>
+            {% if invoice.payment_date %}
+            <div class="info-row">
+                <div class="info-label">Fecha de Cobro:</div>
+                <div class="info-value">{{ invoice.payment_date|date:"d/m/Y" }}</div>
+            </div>
+            {% endif %}
+            {% if invoice.notes %}
+            <div class="info-row">
+                <div class="info-label">Notas:</div>
+                <div class="info-value">{{ invoice.notes }}</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Firma -->
+    <div class="signature-box">
+        <div class="signature-line">
+            <strong>Firma y Sello de la Delegación</strong>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>Este documento es un recibo de retención de fianza.</p>
+        <p>Generado el {{ "now"|date:"d/m/Y H:i" }}</p>
+    </div>
+</body>
+</html>
